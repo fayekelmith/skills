@@ -1,50 +1,57 @@
 ---
 name: "kelmith-sound-post"
-description: "Post-production sound planning for Kelmith's approved (picture-locked) short videos — design the sound storyline (where music enters, drops, stops and peaks), recommend specific Epidemic Sound music and sound effects (with Pixabay free backups), give a timed SFX cue sheet and mix levels, export the cues as an .srt Kelmith can drop onto his Premiere timeline, and check his final mix loudness. Use this whenever the edit is approved and Kelmith asks what music or sound effects to use, where to put them, for a \"sound storyline\", Epidemic Sound picks, or to check his exported mix. Claude never adds audio to the video itself."
+description: "Post-production sound planning for Kelmith's picture-locked short videos, delivered as a one-page sound map with Epidemic Sound music, SFX, cue markers and mix levels. Never adds audio to the video."
 ---
 
 # Kelmith sound post-production
 
 Runs after picture lock. Kelmith places all audio himself in Adobe Premiere Pro, with his own Epidemic Sound subscription (a different account from any connected one). Everything here is recommendation plus timing.
 - Never change his audio in the video: no limiter, no gain, no normalising. Levels and limiter settings are advice only.
-- Be honest that you can't listen. Picks come from mood, tempo, instrumentation and descriptions; he is the final ear.
+- Be honest that you can't listen. Picks come from mood, tempo, instrumentation, stems and descriptions; he is the final ear.
+- **Deliver it as the sound map page** (section 7), not a long chat answer: he called the written version "too wordy" and asked for this format "for other videos… and add music to the mix" (Chandigarh, Oct 2026).
 
 ## Inputs
-- The approved MP4, in every version (V1, the V2 cold open…).
-- Its edit.json or the edit guide's timeline: the exact times of cuts, words, tags, punch-ins (with their tiers) and animation beats.
-- With neither, list the beats from the video first: time, line, picture.
+- The approved MP4 or the pass XML, in every version (V1, the V2 cold open…).
+- Its edit.json, the edit guide's timeline or the timeline kit's data: the exact times of cuts, words, tags, punch-ins (with their tiers) and animation beats.
+- With none of these, list the beats from the video first: time, line, picture.
+- His voice waveform: the timeline kit's `waveform.json` (from `make_review.py`), one value per frame.
 
-Write every time as a timecode on the final timeline (00:00:SS:FF).
+Write every time as a timecode on the final timeline (00:00:SS:FF); the page data uses sequence frames.
 
 ## 1. Find sounds: the Epidemic Sound connector
 - When the Epidemic Sound connector is available, search with it:
-  - `SearchRecordings` for music: mood, genre, tempo, instruments. It returns titles, artists, BPM and moods.
+  - `SearchRecordings` for music: mood, genre, tempo, instruments. It returns titles, artists, BPM, moods and whether stems exist.
   - `SearchSoundEffects` for SFX.
   - `SearchSimilarToRecording` for alternatives to a pick.
 - Give him exact titles, artists and SFX names to find in his own Epidemic app. The connector returns no public track links he can open.
 - Don't download through the connector, and don't open preview or waveform links. Those files (audiocdn.epidemicsound.com) are blocked here, so never fetch them another way; say the picks come from descriptions.
 - Without the connector, search the web as in `references/epidemic_search.md`, which also lists what worked before.
-- Bachendri Pal (Oct 2026) used three tracks:
-  - Kari Badariya (Instrumental), Palace on Wheels;
-  - Last Frontier, Hampus Naeselius;
-  - Dark to Light, Pawan Krishna.
-- One free Pixabay backup per section.
+- Don't repeat recent videos' tracks:
+  - Bachendri Pal (Oct 2026): Kari Badariya (Instrumental), Palace on Wheels; Last Frontier, Hampus Naeselius; Dark to Light, Pawan Krishna.
+  - Kamala: Delhi Street Food.
+  - Chandigarh (Oct 2026): Pattern View, David Celeste; Shanti Shakti, Palace on Wheels; Aero, Trevor Kowalski.
+- One free Pixabay backup per track.
 
 ## 2. Sound storyline
 - Write the arc in one line, for example: tender → tragic silence → rising resolve → sudden stop → breather → triumphant payoff → quiet close.
-- Then, per section: the time range, what the story is doing, and what the music does (enter, swell, drop out, hard stop, peak on a word).
+- Give each track a story role and hand over between tracks on a story turn. Chandigarh: A the plan (a pulse), B Nek Chand (Indian, organic), C him. Each handover happened on an UNPLANNED stamp.
+- Then, per section: the frame range, the line he says over it, the track (or silence) and which stems play.
 - Silence is a tool:
-  - drop the music on the heaviest line, on comic beats ("no job.", "Padhna kyun?") and under a borrowed voice;
+  - drop the music on the heaviest line, on comic beats ("no job.", "Padhna kyun?", "Too good fellow.") and under a borrowed voice;
   - stop dead on a punchline, or on a hard stop like "Lesson".
-- Line the track's biggest hit up with the story's peak picture ("Top of Mount Everest").
+- Line the track's biggest hit up with the story's peak picture or word ("Top of Mount Everest", "rebellion.").
 
-## 3. Music picks
-- 2–3 options per section, each with the title, artist, BPM, mood, and the part to use (e.g. "the build from 0:48").
-- Indian colour (bansuri, sitar, tabla) for Indian stories where it fits; cinematic builds for resolve and payoff.
+## 3. Music picks and stems
 - Keep to 2–3 tracks per video: more feels like a playlist.
+- **2–3 picks per track**, my pick first, each with title, artist, BPM, mood and one line of why. One pick plays the whole track, so every section of a track shows the same picks. That is how he gets 2–3 suggestions per section.
+- **Per section:**
+  - the stems (drums, bass, melody, instruments), with a one-line why for what drops out. Drums are momentum, bass is weight, melody is emotion and competes with his voice, instruments are colour;
+  - 2–3 Epidemic search phrases, for when none of the picks fit there.
+- Snap to the bar grid. At 25 fps a bar is 6000/BPM frames; at 125 BPM a beat is exactly 12 frames. Put entries, stops and the big word on downbeats, and say in the section's why where a downbeat should land.
+- Indian colour (bansuri, sitar, tabla) for Indian stories where it fits; cinematic builds for resolve and payoff.
 
 ## 4. SFX cue sheet
-- A table: timecode · picture event · sound · Epidemic name or search words · level.
+- Each cue: frame · picture event · sound · exact Epidemic name(s) · level, with kind HIT, SFX or AMB (ambience has a length).
 - Sync to the picture:
   - type blocks landing (soft pops, whooshes);
   - typewriter tags and stamps;
@@ -54,7 +61,8 @@ Write every time as a timecode on the final timeline (00:00:SS:FF).
 - Hits follow the punch-in tiers:
   - the one dramatic hit at −12 dB;
   - rhythm beats growing −18 → −16 → −15 → −14 → −12 dB, the slam last.
-- Nothing masks a word, and nothing plays over a borrowed voice.
+- Nothing masks a word, and nothing plays over a borrowed voice. Mark optional cues as optional.
+- Build the download list from the cues: each name once, with how many times it's used, most used first.
 
 ## 5. Levels, effects and fixes (`references/mix_rules.md`)
 **Levels:**
@@ -84,14 +92,26 @@ Write every time as a timecode on the final timeline (00:00:SS:FF).
 ## 6. Versions
 - A cold open (V2) shifts every cue by its length: 48 frames, or 1.6 s, on Bachendri Pal.
 - The cold open itself is his voice and hits only. Music starts after it, with an optional rewind whoosh at the jump.
-- Give each version its own cue sheet and marker file.
+- Give each version its own data file, page and marker file.
 
-## 7. Deliver
-- The storyline, picks and cue sheet go in the edit guide's Sound section, or in chat when there's no guide.
-- **Markers.** Premiere's caption track can't overlap, and the bundled `cues_to_srt.py` writes overlapping spans. Prepare the cues first:
-  - merge cues that start within 0.34 s of each other into one marker;
-  - end each marker within 1 s, and before the next one starts;
-  - write long spans into the text ("until 48.07 s").
-- Then run `python scripts/cues_to_srt.py cues_markers.json --out sound_cues.srt`.
-- In Premiere: File → Import, then drag the file onto the timeline at 00:00:00:00. Every cue shows up as a labelled caption block on its frame. He deletes that track before export.
-- After he mixes, run `python scripts/loudness_check.py his_export.mp4`. It gives the integrated loudness and true peak, with pass/fix notes.
+## 7. Deliver: the sound map page (kit in project docs `claude/sound-kit/`)
+1. Write `<slug>.sound.json` in the kit's format (its README and `example-chandigarh.sound.json`):
+   - `title`, `fps`, `frames`, `wave`;
+   - `music.tracks` (picks) and `music.sections` (tiling the video, `t` null for silence, stems, line, why, search);
+   - `cues`, `dl`.
+2. Build. It checks the data first; fix anything it reports:
+   `python3 build_sound_page.py <slug>.sound.json <scratchpad>/<slug>-sound-map.html --srt <Title>_sound_cues.srt --timeline <video>/handoff/timeline/data/sound.json --doc claude/<slug>-sound-map.md`
+   - The page: his voice waveform; a Music row coloured by track (silences hatched); Hits, SFX and Ambience rows.
+   - Tapping a section or cue opens a card with copyable names and search phrases.
+   - Below: the music to audition and the SFX download list.
+   - The SRT already follows Premiere's caption rules: cues within 0.34 s merged, each marker under 1 s and ending before the next, long spans written as "until …".
+3. Look once at desktop and phone width. Then publish it as the artifact "<Title> Sound Map" (icon `sound`); on changes, republish the same file path to keep the URL.
+4. Hand it over:
+   - put the page, the data file and the SRT in `<Video>/handoff/sound/` (new file names, never overwrite or delete his files);
+   - save a short `.md` of the same plan as `claude/<slug>-sound-map.md`;
+   - if the timeline exists, rebuild it so the sound rows match.
+5. The chat reply is two or three lines: what the page shows, my picks, and anything he must decide.
+
+**Markers in Premiere:** File → Import the SRT, then drag it onto the timeline at 00:00:00:00. Every cue shows up as a labelled caption block on its frame. He deletes that track before export. Without the kit, `python scripts/cues_to_srt.py cues_markers.json --out sound_cues.srt` still works, after merging cues as above.
+
+After he mixes, run `python scripts/loudness_check.py his_export.mp4`. It gives the integrated loudness and true peak, with pass/fix notes.

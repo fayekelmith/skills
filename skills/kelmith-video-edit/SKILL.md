@@ -1,26 +1,62 @@
 ---
 name: "kelmith-video-edit"
-description: "Edit Kelmith's short-form storytelling videos (Instagram Reels + YouTube Shorts, 9:16) from an approved story map into a finished MP4 — Varun Mayya layout (full-screen B-roll, split screens, captions) plus Kelmith's own text elements — and run the detailed QA pass before anything is sent. Use this whenever Kelmith sends a recording or approved story map to edit, asks for a new version or fixes to an edit (\"v2\", \"fix the cut at 12s\", \"make the pacing faster\"), or asks for the final render. Also use it to check an existing render against the channel's rules."
+description: "Edit Kelmith's short-form storytelling videos (Reels + Shorts, 9:16) pass by pass as editable MOV layers plus a whole-sequence Premiere XML, reviewed on a frame-by-frame timeline page, with the full QA pass. Use for any edit, new pass, fix or render check."
 ---
 
 # Kelmith video edit
 
-Turns an approved story map and beat board + recording + B-roll into a finished vertical video, checks it frame by frame, and hands Kelmith the files plus an edit guide for Premiere.
+Turns an approved story map and beat board + recording + B-roll into a vertical video built **pass by pass in Kelmith's own Premiere timeline**. Every pass hands him editable layers and an XML of the whole sequence, checked frame by frame, plus a timeline page where he comments and edits frame by frame.
 The story map comes from the pre-production skill; sound comes afterwards from the sound skill.
 Claude never adds music or sound effects. The output carries Kelmith's voice only, plus any borrowed spoken line he approved, which keeps its own audio.
 
-The rules come from real mistakes on the videos so far (Anandibai Joshi, Dashrath Manjhi, Harekala Hajabba, Bachendri Pal). Each one says why it exists, so apply the reasoning, not just the letter.
+The rules come from real mistakes on the videos so far (Anandibai Joshi, Dashrath Manjhi, Harekala Hajabba, Bachendri Pal, Chandigarh). Each one says why it exists, so apply the reasoning, not just the letter.
 
 **This file wins.** The bundled references and scripts are older than these rules:
 - `references/style_rules.md`, `references/qa_checklist.md` and `scripts/captions.py` still describe blue key-word caption boxes, the boxed three-row hook title and top-corner tags.
-- `scripts/compose.py` and `scripts/qa.py` lack frame-exact timing and the leak check.
+- `scripts/compose.py` and `scripts/qa.py` lack frame-exact timing and the leak check, and assume 30 fps.
 Where anything disagrees with this file, follow this file. The patches are under **Script fixes**.
+
+## How work is delivered (locked in by Kelmith, Oct 2026)
+
+He locked this in after Chandigarh as the workflow for every video ("this is it… we'll improve it"). It replaces sending a finished MP4.
+- **Editable first.** Every piece is something he can change in Premiere:
+  - overlays and text as ProRes 4444 MOV with alpha;
+  - opaque processed shots as ProRes 422 HQ MOV;
+  - stills as PNG, captions as SRT.
+  - **Text sits on its own layers**, one line per layer when its alignment could change, so he moves or re-aligns it with Motion → Position. Give the Position values for left, centred and right in the README.
+  - **MP4 only when it's needed**: review proxies, chat previews, the timeline page's video.
+- **One piece at a time, pass by pass.** Each pass goes in `<Video>/handoff/passN/`, holding:
+  - `elements/`, `shots/`, `layers/`, `credits/`;
+  - the XML;
+  - a `README.md` with a table of tracks, files and timecodes, the import steps and any assumption;
+  - `preview/`.
+- **Every pass XML is the whole sequence.** FCP7 xmeml at HIS sequence's size and frame rate, read from his exported XML (Chandigarh: 2160×3840, 25 fps):
+  - `alphatype straight` on alpha MOVs;
+  - clipitem and file ids unique across passes (prefix `p<pass>-`): a reused file id linked the wrong media.
+  - A part-only pass (an ending) also gets the full sequence with it spliced in.
+- **The timeline page and its .md are rebuilt after every pass** with the **kelmith-timeline** skill (the kit lives in the Content project docs `claude/timeline-kit/`). Never by hand.
+  - When he says "apply my timeline notes", that skill reads his comments and frame edits from the page, and they go into the next pass.
+- **Layers are checked against the baked version:** composite them back and diff against the original frames before sending.
+- **When a layer covers what's under it in his Premiere**, Premiere is ignoring the alpha. On a dark matte this looks like each new line wiping out the one before (Chandigarh's final card, Oct 2026).
+  - First check the stacking. Lines that build up must sit on separate tracks: on one track, each clip cuts off the one before it.
+  - Then Interpret Footage on those files, with both Ignore Alpha Channel and Invert Alpha Channel unticked.
+  - If it persists, make Animation-codec copies in `passN/layers_animation/` (`ffmpeg -i x.mov -c:v qtrle -pix_fmt argb`; a few MB each for text). He swaps them in with Replace Footage, which keeps his trims and Position.
+  - Check that the copies keep the frame count and stay transparent (alphaextract) before sending.
+  - Once he confirms which format his Premiere reads, make that the default for text layers.
+- **"How would it look?" or "how do I do this in Premiere?"** gets an artifact page, not a long chat reply. He asked for artifacts with a simple, essential timeline (Oct 2026). The page has:
+  - mockup frames rendered from the real layers;
+  - an essential timeline of the tracks involved;
+  - the numbers to type, tap to copy;
+  - numbered Premiere steps;
+  - an A/B toggle when there are two options;
+  - a troubleshooting box when he reports a problem.
+  Copy it into the pass folder too. Chandigarh's "Final Card" page is the model.
 
 ## Before you start
 
 - Get the approved story map (beats, layout per beat, assets), its beat board, the approved motion tests and the trimmed recording. No story map → stop and use the pre-production skill; editing without one produced most of the early rework.
 - The look lives in the design system **Kelmith Storytelling** (https://claude.ai/artifact/RDp86dX6jbkFAHLYUvXzSD) and on the Claude Design canvas **Storytelling Boards** (https://claude.ai/artifact/W2X4L2pTpbBkbGGgRz5nfZ). Until their October update is approved, they still show blue key-word captions, the boxed hook title, top-corner tags and the mountain-and-route Hard Mode kit. Follow this file where they differ.
-- Keep the upload untouched as the master. Work on a low-res copy until Kelmith approves; the final render re-runs from the master (4K, PCM audio).
+- Keep the upload untouched as the master. Work on a low-res copy until Kelmith approves. Layers and XMLs are made for his master's size and frame rate.
 - Fonts: `bash scripts/fetch_fonts.sh work/fonts` then `export KELMITH_FONTS=$PWD/work/fonts`.
 - Scripts need ffmpeg, Pillow, numpy, opencv-python, mediapipe==0.10.14 (the older build that ships its own segmentation model) and pocketsphinx. Motion pieces need Playwright with headless Chromium.
 - Never use Everygen (his call). His Chrome is his real account: read only.
@@ -41,18 +77,21 @@ Where anything disagrees with this file, follow this file. The patches are under
    - Keep 0.3 s at deliberate beats: before a punchline, after "And then…", before a borrowed line.
    - Keep about 0.5 s where a receipt or card has to land. Tight trims starved a receipt of screen time.
    - Audio is only cut, never limited or re-levelled.
+   - When he cuts the A-roll himself in Premiere, skip this: build on his exported XML instead.
 4. **Build B-roll, text and motion**.
    - B-roll: `scripts/broll.py`. Stills fill the frame; `--card` is only for landscape video.
-   - Type blocks, names, tags, counters, calendars and cards come from the design system's components (its React bundle). Render them frame by frame in headless Chromium, with the word times as cues: alpha → ProRes 4444 `.mov`, opaque → H.264 bt709. Build each one from its approved motion test.
+   - Type blocks, names, tags, counters, calendars and cards come from the design system's components (its React bundle). Render them frame by frame in headless Chromium, with the word times as cues: alpha → ProRes 4444 `.mov`, opaque → ProRes 422 HQ `.mov` (H.264 only for previews). Build each one from its approved motion test.
    - `scripts/text_overlays.py` is for credits only now; its boxed hook title is retired.
 5. **Write edit.json**: every layer with ORIGINAL-recording times. Format and a full example: `references/edit_json.md`. Mark each punch's `tier` (emphasis, punchline, dramatic, rhythm, creep), and put `"cut": true` on a B-roll shot that hard-cuts in (no dissolve).
 6. **Captions**: `python scripts/captions.py work/edit.json`.
    - Leave `highlight` empty: captions are black.
    - Add a `none` window over every line that's on screen as type (the hook block, a name title, a big phrase, the lesson block, the message frame).
    - Add one over every line a tag, card, counter or receipt already says.
-7. **Compose**: `python scripts/compose.py work/edit.json --preview` while iterating, with `--range a b` for one moment. The final uses `--final` from the master (see **Final render and delivery**).
+7. **Preview the pass**: `python scripts/compose.py work/edit.json --preview` (with `--range a b` for one moment). It's an MP4 proxy for review, never the deliverable.
 8. **QA**: `python scripts/qa.py work/edit.json --out work/qa` (it includes the leak check), then the manual checklist. Nothing is sent before this passes or every flag is explained.
-9. **Send**: the video, a short note (what changed, what the QA found, what Kelmith must decide) and the updated edit guide.
+9. **Deliver the pass**: the layers (MOV), the whole-sequence XML and the pass README go to `handoff/passN/` on his Mac.
+10. **Rebuild the timeline** (kelmith-timeline skill). Republish the page, and update `claude/<slug>-timeline.md`.
+11. **Send**: a short note (what changed, what the QA found, what Kelmith must decide) with the preview. He builds the cut in Premiere.
 
 ## The rules (why they exist)
 
@@ -102,9 +141,10 @@ Where anything disagrees with this file, follow this file. The patches are under
   - Type blocks (hook, name title, big phrase, lesson block) sit in about y 850–1450, on a soft dark fade.
   - The message-frame line continues from there, starting at about y 800.
   - Only the faint credits sit outside the zone.
-- **Captions are always black.** Inter Bold 48, tracking −60, white on a solid black box with even padding around the letters. Never a blue box.
+- **Captions are always black.** Inter Bold 48, tracking −60, white on a see-through black box with even padding around the letters (the Lijjat lesson; before that it was solid). Never a blue box.
   - Emphasis comes from size and style: Crimson Pro Italic 58 on the black box for a comic or heavy line ("Padhna kyun?", "Oi!"), or the line set as big type with no caption.
   - 2–3 words at a time, at y 1413, or on the split line during splits.
+  - Above any rule, captions keep their contrast and sit where they don't pull attention from the video's main goal.
 - **Captions never repeat what's on screen.** When a tag, card, counter, receipt or type block says it, that caption goes.
 - **Captions follow the recording**, never the script. Check every interjection and repeat by ear.
 - **Tracking:**
@@ -121,6 +161,12 @@ Where anything disagrees with this file, follow this file. The patches are under
   - The big Crimson Pro text spells out his words while his shot dims behind it, for 2–3 s. Normal captions hide for that line.
   - It is the first time the lesson is on screen: nothing shows it earlier. A tile showing the lesson 1.5 s early spoiled the moment.
   - Never an unspoken end card. A central line he doesn't say can still be the thumbnail.
+  - Deliver each line of it as its own MOV layer (Chandigarh's ending), so he can re-align or move one line. Each line goes on its own track.
+  - **Two looks.**
+    - The default: his shot dims behind the text.
+    - An ink Color Matte (#0B0D10), when he wants himself out of the frame completely (his Chandigarh ask, Oct 2026). The matte replaces the dimmed shot, with hard cuts in and out, and the lines are centred on it (Chandigarh: Position Y 1844).
+    - On Chandigarh, my pick was cutting back to him for the sign-off.
+    - Show both looks as mockups from the real layers and let him pick.
 - **Dates.** When a date carries the story, use a real calendar page. It read better than a number card. It needs:
   - the right weekday layout;
   - the days marked as he says them;
@@ -129,6 +175,7 @@ Where anything disagrees with this file, follow this file. The patches are under
 **History videos need receipts.**
 - Two or three on-screen research assets: a source line with a blue highlight sweep, a real map, a credible 1–2 s clip. Credibility is the product.
 - A receipt may be a collage piece (the source on paper, torn and taped), as long as the key line still sweeps blue and the credit stays under it.
+- A receipt sits over blurred video, never a flat background.
 - Keep the pause each receipt needs to land.
 
 **Punch-ins have tiers.** All are anchored on the eyes and marked with their `tier` in edit.json; the sound skill puts hits on the dramatic and rhythm frames.
@@ -193,9 +240,10 @@ Style values not covered here (colours, sizes, credit positions): `references/st
 ## Frame-exact timing (leak frames)
 
 A leak frame is a frame or two of the wrong picture at a cut. Usually it's him showing between two full-screen B-roll shots, or his old framing for one frame before a punch-in. Kelmith catches them, so every layer has to switch on its exact frame:
-- Snap every edit time to whole frames: round(t × 30) / 30.
-- Start every layer's frames on the main frames: `setpts=PTS-STARTPTS+<frame>/30/TB`.
-- Put on/off edges between frame times, never on them. Use overlay `enable='between(t,t0-q,t1-q)'` and zoompan `gte(it,a-q)*lt(it,b-q)`, with q = 0.25/30 written to 6 decimals.
+- Work in whole frames at the sequence's frame rate (fps below: his sequence's, e.g. 25 for Chandigarh; the bundled scripts assume 30). In the XML every start, end, in and out is a frame number.
+- Snap every edit time to whole frames: round(t × fps) / fps.
+- Start every layer's frames on the main frames: `setpts=PTS-STARTPTS+<frame>/fps/TB`.
+- Put on/off edges between frame times, never on them. Use overlay `enable='between(t,t0-q,t1-q)'` and zoompan `gte(it,a-q)*lt(it,b-q)`, with q = 0.25/fps written to 6 decimals.
 - Caption layers look up whole frames too.
 - The bundled compose.py writes times to 3 decimals, so cuts on every third frame slipped by one. Patch it first.
 
@@ -210,31 +258,36 @@ The fixed files are in the Content project doc `claude/kelmith-pipeline-fixes.md
   - (a) In the edit: every picture state (layout, clip, A-roll shot, zoom) holds at least 6 frames, except a rhythm punch's 3-frame overshoot.
   - (b) In the render, with frames scaled to 54×96 grey: at every hard cut the picture changes once, on that frame, and not again 1–2 frames later.
   - (c) Anywhere: no 1–2 frame picture between two big changes (a mean difference over 40).
-- **captions.py**: look captions up by whole frames (`round(t0*30) <= i < round(t1*30)`), and keep `highlight` empty.
+- **captions.py**: look captions up by whole frames (`round(t0*fps) <= i < round(t1*fps)`), and keep `highlight` empty. Also write the captions as SRT and as frames (`data/captions.json` for the timeline kit).
 
 ## Final render and delivery
 
-- **Final**: `compose.py --final` from the 4K master (PCM audio).
-  - The encode: libx264 slow, CRF 15, High profile, GOP 60, AAC 320k, 1080×1920, 30 fps. That's about 12–13 Mbps, or roughly 100 MB a minute.
+- **The final is his**: he renders it from Premiere once the passes are in.
+- **Final render by Claude, only if he asks for one**: `compose.py --final` from the 4K master (PCM audio).
+  - The encode: libx264 slow, CRF 15, High profile, GOP 60, AAC 320k, 1080×1920, at his sequence's frame rate. That's about 12–13 Mbps, or roughly 100 MB a minute.
   - Run long renders fully detached (`setsid nohup … > log 2>&1 & disown`) and poll with short checks. A tool timeout kills the whole process group, and it killed the first final halfway.
   - Then run the leak check and qa.py on the final file itself.
-- **To his Mac**: full files go to the video's `build/` folder, and replaced files move to `build/_v1/` with `mv -n`. Never delete anything without asking.
-  - Files over about 24 MB: split them into 24 MB stored zips, commit the parts, rebuild the file on the Mac with Python, and check its md5.
+- **To his Mac**: everything goes into the video's `handoff/` (pass folders and `timeline/`). Replaced files move to a `_v1/` beside them with `mv -n`. Never delete anything without asking. Never touch the `.prproj`, `Videos/` or `Exports/`.
+  - Frame sequences: stored zips of 16 MB or less. Commit them, unzip on the Mac with Python, and encode ProRes there with ffmpeg.
+    - Run encodes in the foreground, a few per call (180 s limit): background processes die when the call ends.
+  - Other files over about 24 MB: split them into 24 MB stored zips, commit the parts, rebuild the file on the Mac with Python, and check its md5.
+  - Stage every new version under a new staging path: re-committing the same path once delivered the old content.
   - Files committed from a staged path get C2PA metadata, so compare their packet md5 instead.
+  - The Mac has no numpy: analysis runs in the workspace.
 - **To chat**: a 720p preview. Uploads near 100 MB fail.
-- **Edit guide**: a Claude Doc. Update it with every version (V1, V2…). It holds:
-  - the files table;
-  - the timeline, with timecodes on the trimmed A-roll;
-  - the punch-in table;
+- **Edit guide**: the generated timeline .md (`claude/<slug>-timeline.md`, never typed by hand) plus each pass README. Between them they hold:
+  - the files table and the import steps (README);
+  - the timeline, with every clip in frames and Premiere timecodes (.md);
+  - the punch-in table (README);
   - the captions (`captions.srt`, all black);
-  - the sound map;
-  - the QA flags.
+  - the sound map, recommendations only (the sound skill's page and doc);
+  - the QA flags (README).
 
 ## QA pass (do all of it, every render)
 
 ### A. Automated: `python scripts/qa.py work/edit.json --out work/qa`
 It checks, and fails on:
-1. Format 1080×1920 @ 30 fps, duration = trimmed length + tail hold, audio present.
+1. Format matches his sequence (size, fps), duration = trimmed length + tail hold, audio present.
 2. Peaks and loudness are reported (not fixed) so the sound map can advise on them.
 3. Pace: average picture length ≤ 2 s, counted from the edit (dissolves hide cuts from scene detection).
 4. No still or third-party clip longer than 2 s.
@@ -261,9 +314,10 @@ Walk every item with the sheets open and spot-check moments at full resolution. 
 - [ ] Every cut and every punch-in stepped through frame by frame at full size: the leak check can't see inside a dissolve.
 - [ ] No B-roll shot under 1 s; stacked frames carry the key read on top.
 - [ ] No collage card in frame 1 or under the hook; textures only from Adopted cards and never over his face; every collage photo credited.
+- [ ] Every deliverable is editable (MOV/PNG/SRT + XML); every XML path exists on his Mac; layers composite back to the baked look; every alpha layer still decodes as transparent (alphaextract) after the encode on his Mac.
 
 ### C. Report
-- Send Kelmith the video, what changed, every flag with its fix or the reason it stays, and the open decisions.
-- When a moment has two good solutions, render both as test clips and let him pick (the ending's A/B).
+- Send Kelmith the pass, what changed, every flag with its fix or the reason it stays, and the open decisions.
+- When a moment has two good solutions, render both as test clips (or mockups on an artifact page) and let him pick (the ending's A/B).
 - Lessons go into the video's plan doc during the build, and onto a card in the Notion Reference library. After the video, fold them into this skill with a skill update.
 - Figma is retired.
