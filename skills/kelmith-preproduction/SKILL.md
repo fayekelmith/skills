@@ -1,6 +1,6 @@
 ---
 name: "kelmith-preproduction"
-description: "Plan Kelmith's short videos before any editing — inspect the recording, time the words, build the story map (a layout job for every beat) and its beat board, design the hook and message frame, source B-roll from five kinds of sources with licences and credit lines, write AI image/video prompts, plan animations and collage cards in layers and storyboard them for approval, and produce the shopping list. Use this whenever Kelmith sends a script and/or trimmed recording, asks \"how do we tell this story\", \"what B-roll do we need\", \"storyboard this\", \"give me prompts for the AI clips\", or wants links to download assets — before the video-edit skill runs."
+description: "Plan Kelmith's short videos before any editing — inspect the recording, time the words, build the story map (a layout job for every beat) and its beat board, mark the hook and message lines (Kelmith adds all on-screen text except tags), source B-roll from five kinds of sources with licences and credit lines, write AI image/video prompts, plan animations and collage cards in layers and storyboard them for approval, and produce the shopping list. Use this whenever Kelmith sends a script and/or trimmed recording, asks \"how do we tell this story\", \"what B-roll do we need\", \"storyboard this\", \"give me prompts for the AI clips\", or wants links to download assets — before the video-edit skill runs."
 ---
 
 # Kelmith pre-production
@@ -13,6 +13,15 @@ Two approval gates belong to Kelmith:
 Don't build past a gate without a yes.
 
 **This file wins.** `references/layout_grammar.md` and `references/story_map_template.md` are older: they still plan a boxed three-row hook title and captions on every line. Where they disagree with this file, follow this file.
+
+**On-screen text: tags only (Kelmith's rule, 30 Nov 2026). This beats every other section of this file.**
+- Plan no text for Claude to add except typewriter tags: places, dates, distances, amounts.
+- Kelmith writes and adds the hook text, captions, message frame, name titles and any other type in Premiere. Don't design them.
+- Still mark the hook line, the message line and each person's entrance with exact times, so the pictures hold long enough for Kelmith's text.
+- Animations and collage cards carry no words beyond tag facts; plan a collage card without its giant word.
+- Storyboards and motion tests cover pictures, tags, animations and collage cards only.
+- Credits a licence needs go in the plan for Kelmith to add, not on the picture.
+- Where the sections below describe type blocks, captions, name titles or the message frame, read them as notes on how Kelmith styles that text, not as Claude's job.
 
 ## Where the look lives
 - Design system **Kelmith Storytelling** (https://claude.ai/artifact/RDp86dX6jbkFAHLYUvXzSD): tokens, components (`KelmithStory`, including `BeatPanel`) and the rules (Layout, Motion, Workflow, References, Series kits, Collage and texture).
@@ -42,8 +51,7 @@ Use `references/story_map_template.md`, with these columns for every beat:
 - the line as he said it;
 - **job → layout**;
 - the visual and its shot size;
-- the text element and its place in the text zone;
-- the caption, or "none";
+- the tag, if any, and its place in the text zone (no other text: Kelmith adds it);
 - receipt;
 - animation or collage card?;
 - the punch-in tier;
@@ -60,16 +68,10 @@ Use `references/story_map_template.md`, with these columns for every beat:
 **Hook (first 3–5 s):**
 - Frame 1 is his face and something real. A tight black-and-white shot of him works.
 - At least two layout changes.
-- The first sentence is a type block on his words:
-  - small connecting words;
-  - huge idea words in Geist Black and Crimson Pro Italic;
-  - the payoff ticking in last, in blue type.
-- The block stays fixed in the lower middle while the shots change, with no captions under it.
+- Kelmith adds the hook text. Mark the hook line and its time; don't design a type block.
 - Optional cold open (V2): his strongest 1–2 s, copied to the front.
 
-**Captions:**
-- Captions are black, 2–3 words at a time.
-- Mark every line that gets no caption: lines on screen as type, and lines a tag, card, counter or receipt already says.
+**Captions:** none from Claude. Kelmith captions the video.
 
 **Text zone:** one place for every tag, name, counter and stamp, so the eye never hunts.
 - Tags start at x 60, just above the caption: about y 1230–1300 on full frame, y 830–890 in splits.
@@ -110,7 +112,7 @@ Use `references/story_map_template.md`, with these columns for every beat:
 
 **Beat board:** one 9:16 panel per beat (`KelmithStory.BeatPanel` on a Claude Design canvas for the video): number, job, seconds, the line he says, and what the picture is.
 - Rough for every beat.
-- Full detail, on real frames with the caption that plays then, for the hook block, name titles and other type blocks, each animation or collage card, and the message frame.
+- Full detail, on real frames, for each animation or collage card, the tags, and the pictures under the hook and message lines.
 
 Before sending, check that:
 - he's in frame 1, and the hook changes layout twice;
