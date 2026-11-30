@@ -16,13 +16,22 @@ The rules come from real mistakes on the videos so far (Anandibai Joshi, Dashrat
 - `scripts/compose.py` and `scripts/qa.py` lack frame-exact timing and the leak check, and assume 30 fps.
 Where anything disagrees with this file, follow this file. The patches are under **Script fixes**.
 
+**On-screen text: tags only (Kelmith's rule, 30 Nov 2026). This beats every other section of this file.**
+- The only text Claude puts on the picture is typewriter tags (Special Elite): places, dates, distances, amounts, in the text zone.
+- Claude adds no captions or subtitles, no hook type block or title, no message frame, no name titles, no big phrases or emphasis type, no lesson block, no counters and no series marks. Kelmith adds all of these in Premiere.
+- Text that is part of a real picture stays: a receipt, a newspaper, a calendar page, the place names on a map.
+- Animations and collage cards carry no words beyond tag facts. Build a collage card without its giant word; Kelmith adds one if wanted.
+- Credits a licence needs aren't burned in. List each one (credit text, clip, time) in the edit guide for Kelmith to add.
+- Where the sections below describe captions, the hook block, the message frame, name titles or other type, read them as notes on how Kelmith styles that text, not as build steps.
+- If Kelmith asks for captions as a file, hand over a word-accurate `captions.srt`; never put them on the picture.
+
 ## How work is delivered (locked in by Kelmith, Oct 2026)
 
 He locked this in after Chandigarh as the workflow for every video ("this is it… we'll improve it"). It replaces sending a finished MP4.
 - **Editable first.** Every piece is something he can change in Premiere:
   - overlays and text as ProRes 4444 MOV with alpha;
   - opaque processed shots as ProRes 422 HQ MOV;
-  - stills as PNG, captions as SRT.
+  - stills as PNG (captions only as an SRT file, and only when Kelmith asks).
   - **Text sits on its own layers**, one line per layer when its alignment could change, so he moves or re-aligns it with Motion → Position. Give the Position values for left, centred and right in the README.
   - **MP4 only when it's needed**: review proxies, chat previews, the timeline page's video.
 - **One piece at a time, pass by pass.** Each pass goes in `<Video>/handoff/passN/`, holding:
@@ -80,13 +89,10 @@ He locked this in after Chandigarh as the workflow for every video ("this is it�
    - When he cuts the A-roll himself in Premiere, skip this: build on his exported XML instead.
 4. **Build B-roll, text and motion**.
    - B-roll: `scripts/broll.py`. Stills fill the frame; `--card` is only for landscape video.
-   - Type blocks, names, tags, counters, calendars and cards come from the design system's components (its React bundle). Render them frame by frame in headless Chromium, with the word times as cues: alpha → ProRes 4444 `.mov`, opaque → ProRes 422 HQ `.mov` (H.264 only for previews). Build each one from its approved motion test.
-   - `scripts/text_overlays.py` is for credits only now; its boxed hook title is retired.
+   - Tags, calendar pages and cards come from the design system's components (its React bundle); no type blocks, name titles or counters, since Kelmith adds those. Render them frame by frame in headless Chromium, with the word times as cues: alpha → ProRes 4444 `.mov`, opaque → ProRes 422 HQ `.mov` (H.264 only for previews). Build each one from its approved motion test.
+   - `scripts/text_overlays.py` is retired: no hook title, and credits go in the edit guide instead of on the picture.
 5. **Write edit.json**: every layer with ORIGINAL-recording times. Format and a full example: `references/edit_json.md`. Mark each punch's `tier` (emphasis, punchline, dramatic, rhythm, creep), and put `"cut": true` on a B-roll shot that hard-cuts in (no dissolve).
-6. **Captions**: `python scripts/captions.py work/edit.json`.
-   - Leave `highlight` empty: captions are black.
-   - Add a `none` window over every line that's on screen as type (the hook block, a name title, a big phrase, the lesson block, the message frame).
-   - Add one over every line a tag, card, counter or receipt already says.
+6. **Captions: skip.** Kelmith does the captions. Don't run `captions.py` or put any caption on the picture. If Kelmith asks for a captions file, export a word-accurate `captions.srt` from words.json.
 7. **Preview the pass**: `python scripts/compose.py work/edit.json --preview` (with `--range a b` for one moment). It's an MP4 proxy for review, never the deliverable.
 8. **QA**: `python scripts/qa.py work/edit.json --out work/qa` (it includes the leak check), then the manual checklist. Nothing is sent before this passes or every flag is explained.
 9. **Deliver the pass**: the layers (MOV), the whole-sequence XML and the pass README go to `handoff/passN/` on his Mac.
@@ -279,7 +285,7 @@ The fixed files are in the Content project doc `claude/kelmith-pipeline-fixes.md
   - the files table and the import steps (README);
   - the timeline, with every clip in frames and Premiere timecodes (.md);
   - the punch-in table (README);
-  - the captions (`captions.srt`, all black);
+  - the credits list (credit text, clip, time) for Kelmith to add;
   - the sound map, recommendations only (the sound skill's page and doc);
   - the QA flags (README).
 
@@ -298,7 +304,7 @@ It checks, and fails on:
 9. Eye level within 70 px of the upper third on full-frame shots.
 10. Captions inside the safe frame.
 11. Punch-in strengths: dramatic ones ×1.4–1.6, at most 2; punchlines ×1.2–1.3.
-12. Message frames spell out spoken words: each one (`role: message`) sits on a caption line it matches.
+12. No Claude text but tags: fail if edit.json has a `role: message` layer, a caption layer, or any type layer that isn't a tag (Kelmith adds those).
 13. Leak frames (see **Script fixes**).
 
 It also writes two sheets for the manual pass:
@@ -307,10 +313,9 @@ It also writes two sheets for the manual pass:
 
 ### B. Manual: `references/qa_checklist.md`, with these changes
 Walk every item with the sheets open and spot-check moments at full resolution. The script can't judge meaning, taste or timing feel. Ignore the checklist where it asks for blue key-word captions or a boxed hook title, and add:
-- [ ] Captions all black, none repeating on-screen text, every interjection as he said it.
-- [ ] Hook block: every word on its spoken frame, readable within about 1 s, fixed while the shots change.
-- [ ] Text zone: every tag, name, counter, stamp and block in its zone; nothing in the top quarter; no position jumps between beats.
-- [ ] The lesson first appears in the message frame.
+- [ ] No text on the picture except tags and the text inside real pictures: no captions, hook block, message frame, name titles, counters, series marks or burned-in credits.
+- [ ] Text zone: every tag in its zone; nothing in the top quarter; no position jumps between beats.
+- [ ] Every credit a licence needs is listed in the edit guide for Kelmith to add.
 - [ ] Every cut and every punch-in stepped through frame by frame at full size: the leak check can't see inside a dissolve.
 - [ ] No B-roll shot under 1 s; stacked frames carry the key read on top.
 - [ ] No collage card in frame 1 or under the hook; textures only from Adopted cards and never over his face; every collage photo credited.

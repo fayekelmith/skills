@@ -11,6 +11,13 @@ This is v1, written before the first video. After the first one, tighten it with
 
 Use this skill for these videos instead of kelmith-preproduction and kelmith-video-edit. Researched history and business stories still go through those skills. Sound still goes through kelmith-sound-post (step 9).
 
+**On-screen text: tags only (Kelmith's rule, 30 Nov 2026). This beats every other section of this file.**
+- The only words Claude puts on the picture are Special Elite tags (place and date).
+- Claude adds no captions, hook title, emphasis lines, callout or pointing labels, numbered points, polaroid captions, chest-card words or message frame. Kelmith adds all of these in Premiere.
+- Claude still builds the wordless parts the plan calls for (arrows, pills, polaroids, chest-card shapes, animations) and leaves room for Kelmith's text.
+- Credits a licence needs go in the edit map for Kelmith to add, not on the picture.
+- Where the sections below describe captions, the hook title, emphasis, callouts or the message frame, read them as notes on how Kelmith styles that text.
+
 ## Decided with Kelmith (Oct 2026)
 - **One-offs.** No series and no series tag.
 - **B-roll mixes two things.** His own photos and screenshots are shown as "receipts" on his chest. Short credited clips are also allowed: 2 s or less, muted, with a faint side credit. Pre-production decides which to use for each video.
